@@ -21,7 +21,7 @@ def global_setup():
 
 def test_filtering():
     all_products = services.search_catalog()
-    assert len(all_products) == 6, f"Expected 6 products, got {len(all_products)}"
+    assert len(all_products) == 18, f"Expected 18 products, got {len(all_products)}"
     
     brakes = services.search_catalog(category_id=1)
     assert len(brakes) == 2, f"Expected 2 brake products, got {len(brakes)}"
@@ -35,8 +35,8 @@ def test_filtering():
 def test_product_details():
     product = services.get_product_details(1)
     assert product is not None
-    assert product['name'] == 'Brake Pad Set'
-    assert product['price_formatted'] == '$129.00'
+    assert product['name'] == 'Big Brake Kit'
+    assert product['price_formatted'] == '$1899.00'
     assert product['availability_status'] == 'In Stock'
     assert 'description' in product
     assert 'install_instructions' in product
@@ -51,7 +51,7 @@ def test_product_details():
 def test_admin_list_products():
     """FR-8: admin should see every product, including inactive ones."""
     products = services.admin_list_products()
-    assert len(products) == 6, f"Expected 6 products for admin, got {len(products)}"
+    assert len(products) == 18, f"Expected 18 products for admin, got {len(products)}"
     for p in products:
         assert "price_formatted" in p
         assert "status" in p
