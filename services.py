@@ -107,10 +107,37 @@ def admin_delete_product(product_id):
     """ADM-1: delete a product."""
     return db.delete_product(product_id)
 
+ORDER_STAGES = [
+    "Confirmed",
+    "Processing",
+    "Shipping",
+    "Delivered"
+]
+
+def get_order_status(order_id):
+    """FR-7: retrieve an order and its current delivery status."""
+    return db.get_order_by_id(order_id)
+
+def advance_order_status(order_id):
+    """FR-7: move an order to the next delivery stage."""
+    order = db.get_order_by_id(order_id)
+    if order is None:
+        return None
+    current_status = order["status"]
+    if current_status not in ORDER_STAGES:
+        return None
+    current_index = ORDER_STAGES.index(current_status)
+    # If the package is already delivered, leave it there.
+    if current_index == len(ORDER_STAGES) - 1:
+        return current_status
+    new_status = ORDER_STAGES[current_index + 1]
+    if db.set_order_status(order_id, new_status):
+        return new_status
+    return None
+    
 def admin_daily_sales_report():
     rows = db.get_daily_sales_summary()
     report = []
-
     for r in rows:
         report.append({
             "date": r["sale_date"] or "Unknown",
