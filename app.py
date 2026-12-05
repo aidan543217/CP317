@@ -209,39 +209,30 @@ def guidedTour():
 def main():
     global admin_btn
     initialize_database_if_needed()
-    funcchoice = input("\nNewer (1) or older (2) functions : ").strip()
 
-    while funcchoice not in ["1", "2"]:
-        print("[-] Invalid selection. Choose 1 or 2.")
-        funcchoice = input("\nSelect an option (1 or 2): ").strip()
 
-    if funcchoice == "1":
-        header = (
-            "=============================="
-            "\n        CARCO E-STORE (CLI)     "
-            "\n=============================="
-        )
-        h1 = tk.Label(root, text=header, wraplength=500)
-        h1.pack(side="top")
-        B1 = tk.Button(root, text="1. Browse & Filter Products (FR-1)", command=browse).pack(side="top", pady=10)
-        B2 = tk.Button(root, text="2. Find Parts by Vehicle (FR-1)", command=findParts).pack(side="top", pady=5)
-        B3 = tk.Button(root, text="3. View Product Details (FR-2)", command=prodView).pack(side="top", pady=5)
-        B4 = tk.Button(root, text="4. Add to cart (FR-3)", command=addCart).pack(side="top", pady=5)
-        B5 = tk.Button(root, text="5. View current total (FR-3)", command=disTotal).pack(side="top", pady=5)
-        B_track = tk.Button(root, text="6. Track Order Status", command=trackOrder).pack(side="top", pady=5)
-        Badmin_btn = tk.Button(root, text="7. Admin options (FR-8)", command=adminOptions)
-        Badmin_btn.pack(side="top", pady=5)
-        B_tour = tk.Button(root, text="8. Guided Site Tour", command=guidedTour).pack(side="top", pady=5)
-        B_a11y = tk.Button(root, text="9. Accessibility Settings", command=accessibilitySettings).pack(side="top", pady=5)
-        B7 = tk.Button(root, text="0. Exit", command=root.destroy).pack(side="top", pady=5)
+    header = (
+        "=============================="
+        "\n        CARCO E-STORE (CLI)     "
+        "\n=============================="
+    )
+    h1 = tk.Label(root, text=header, wraplength=500)
+    h1.pack(side="top")
+    B1 = tk.Button(root, text="1. Browse & Filter Products (FR-1)", command=browse).pack(side="top", pady=10)
+    B2 = tk.Button(root, text="2. Find Parts by Vehicle (FR-1)", command=findParts).pack(side="top", pady=5)
+    B3 = tk.Button(root, text="3. View Product Details (FR-2)", command=prodView).pack(side="top", pady=5)
+    B4 = tk.Button(root, text="4. Add to cart (FR-3)", command=addCart).pack(side="top", pady=5)
+    B5 = tk.Button(root, text="5. View current total (FR-3)", command=disTotal).pack(side="top", pady=5)
+    B_track = tk.Button(root, text="6. Track Order Status", command=trackOrder).pack(side="top", pady=5)
+    Badmin_btn = tk.Button(root, text="7. Admin options (FR-8)", command=adminOptions)
+    Badmin_btn.pack(side="top", pady=5)
+    B_tour = tk.Button(root, text="8. Guided Site Tour", command=guidedTour).pack(side="top", pady=5)
+    B_a11y = tk.Button(root, text="9. Accessibility Settings", command=accessibilitySettings).pack(side="top", pady=5)
+    B7 = tk.Button(root, text="0. Exit", command=root.destroy).pack(side="top", pady=5)
 
-        apply_theme()          # <-- apply saved theme before showing window
-        root.mainloop()
+    apply_theme()          # <-- apply saved theme before showing window
+    root.mainloop()
 
-    else:
-        print("\n==============================")
-        print("      CARCO E-STORE (CLI)     ")
-        print("==============================")
 
     return
 

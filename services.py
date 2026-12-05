@@ -107,37 +107,10 @@ def admin_delete_product(product_id):
     """ADM-1: delete a product."""
     return db.delete_product(product_id)
 
-ORDER_STAGES = [
-    "Confirmed",
-    "Processing",
-    "Shipping",
-    "Delivered"
-]
-
-def get_order_status(order_id):
-    """FR-7: retrieve an order and its current delivery status."""
-    return db.get_order_by_id(order_id)
-
-def advance_order_status(order_id):
-    """FR-7: move an order to the next delivery stage."""
-    order = db.get_order_by_id(order_id)
-    if order is None:
-        return None
-    current_status = order["status"]
-    if current_status not in ORDER_STAGES:
-        return None
-    current_index = ORDER_STAGES.index(current_status)
-    # If the package is already delivered, leave it there.
-    if current_index == len(ORDER_STAGES) - 1:
-        return current_status
-    new_status = ORDER_STAGES[current_index + 1]
-    if db.set_order_status(order_id, new_status):
-        return new_status
-    return None
-    
 def admin_daily_sales_report():
     rows = db.get_daily_sales_summary()
     report = []
+
     for r in rows:
         report.append({
             "date": r["sale_date"] or "Unknown",
@@ -160,3 +133,50 @@ def admin_monthly_sales_report():
             "total_formatted": f"${(r['total_cents'] or 0) / 100:.2f}",
         })
     return report
+
+
+ORDER_STAGES = [
+    "Confirmed",
+    "Processing",
+    "Shipping",
+    "Delivered"
+]
+
+def get_order_status(order_id: int) -> dict | None:
+    """Fetch current order status by ID."""
+    with db.get_connection() as conn:
+        row = conn.execute(
+            "SELECT order_id, status FROM orders WHERE order_id = ?",
+            (order_id,)
+        ).fetchone()
+        if not row:
+            return None
+        return {"order_id": row["order_id"], "status": row["status"]}
+
+def advance_order_status(order_id: int) -> str | None:
+    """Move an order to the next delivery stage in the pipeline."""
+    order = get_order_status(order_id)
+    if not order:
+        return None
+
+    current = order["status"]
+    # Case-insensitive match against our defined stages
+    normalized_stages = [s.lower() for s in ORDER_STAGES]
+    
+    if current and current.lower() in normalized_stages:
+        idx = normalized_stages.index(current.lower())
+        if idx < len(ORDER_STAGES) - 1:
+            next_status = ORDER_STAGES[idx + 1]
+        else:
+            next_status = ORDER_STAGES[-1]  # Already Delivered
+    else:
+        # If the initial DB status was something like 'Pending', start at stage 0
+        next_status = ORDER_STAGES[0]
+
+    with db.get_connection() as conn:
+        conn.execute(
+            "UPDATE orders SET status = ? WHERE order_id = ?",
+            (next_status, order_id)
+        )
+        conn.commit()
+    return next_status

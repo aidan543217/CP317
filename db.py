@@ -143,32 +143,6 @@ def get_all_products_admin():
     with get_connection() as conn:
         return [dict(r) for r in conn.execute(sql)]
 
-def get_order_by_id(order_id):
-    """FR-7: return one order so the customer can view its current status."""
-    with get_connection() as conn:
-        row = conn.execute(
-            """
-            SELECT order_id, order_number, user_id, ship_name,
-                   subtotal_cents, tax_cents, shipping_cents, total_cents,
-                   status, created_at
-            FROM orders
-            WHERE order_id = ?
-            """,
-            (order_id,)
-        ).fetchone()
-    if row is None:
-        return None
-    return dict(row)
-
-def set_order_status(order_id, new_status):
-    """FR-7: update the delivery status of an existing order."""
-    with get_connection() as conn:
-        cur = conn.execute(
-            "UPDATE orders SET status = ? WHERE order_id = ?",
-            (new_status, order_id)
-        )
-        return cur.rowcount > 0
-
 def get_daily_sales_summary():
     sql = """
         SELECT 
